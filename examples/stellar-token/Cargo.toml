@@ -1,0 +1,35 @@
+[package]
+name = "stellar-token-example"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "=28.0.0"
+stellar-tokens = "=0.8.0"
+cvlr = { git = "https://github.com/Certora/cvlr", branch = "0.6.1-soroban-changes", default-features = false }
+# cvlr-soroban (commit f0d4118) with patches/cvlr-soroban-sdk-28.patch. The Nix
+# shell links it to vendor/cvlr-soroban.
+cvlr-soroban = { path = "../../vendor/cvlr-soroban/cvlr-soroban" }
+cvlr-soroban-derive = { path = "../../vendor/cvlr-soroban/cvlr-soroban-derive" }
+
+[features]
+certora = []
+
+# soroban-sdk 28 needs the wasm32v1-none target.
+[package.metadata.certora]
+target = "wasm32v1-none"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "none"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

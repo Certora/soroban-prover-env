@@ -1,0 +1,9 @@
+*
+!flake.nix
+!flake.lock
+!scripts/
+!examples/
+!patches/
+**/target
+**/emv-*
+**/.certora_internal

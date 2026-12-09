@@ -1,0 +1,17 @@
+Copyright (C) 2026 Certora Ltd. All rights reserved.
+
+PROPRIETARY AND CONFIDENTIAL. This software and its documentation are the
+confidential property of Certora Ltd. and are provided to the recipient solely
+under the agreement between the recipient and Certora Ltd. The recipient may
+use and modify this software only for its internal purposes. The recipient may
+not publish, distribute, disclose, sublicense or sell this software, in whole
+or in part, to any third party without the prior written consent of
+Certora Ltd.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL CERTORA LTD. BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Third-party components that this software downloads or uses, including the
+Certora Prover, soroban-sdk, stellar-tokens, cvlr and cvlr-soroban, are
+subject to their own licenses.

@@ -1,0 +1,8 @@
+.direnv/
+.certora/
+CertoraProver/
+result
+target/
+.certora_internal/
+emv-*/
+vendor/
