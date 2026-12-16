@@ -60,8 +60,9 @@ The example in `examples/stellar-token` is a small token with soroban-sdk
 
 A contract with soroban-sdk 30 needs these settings:
 
-1. In `Cargo.toml`, set the build target. soroban-sdk 28 and later do not
-   build for the default target.
+1. In `Cargo.toml`, set the build target. With the Rust version of this
+   environment, no soroban-sdk builds for the default target, so every
+   contract needs this, whatever its soroban-sdk.
 
    ```toml
    [package.metadata.certora]
@@ -94,8 +95,52 @@ that the build goes through. For a contract with soroban-sdk 31 or later, set
 `STELLAR_CLI_VERSION` to that major version, and use a `cvlr-soroban` on that
 soroban-sdk.
 
-Contracts with soroban-sdk 22 or 25 need the `cvlr-soroban` of the branch
-`soroban-22.0.8` or `soroban-25.1.1` instead of the one in `vendor`.
+## Contracts with soroban-sdk 22 or 25
+
+A contract with soroban-sdk 22 or 25 needs the same settings, with the
+`cvlr-soroban` of the branch for its soroban-sdk instead of the one in
+`vendor`. Cargo fetches it from GitHub.
+
+```toml
+[dependencies]
+soroban-sdk = "=22.0.8"   # or "=25.3.2"
+cvlr = { version = "0.6.6", default-features = false }
+cvlr-soroban = { git = "https://github.com/Certora/cvlr-soroban", rev = "f8ffb5c" }
+cvlr-soroban-derive = { git = "https://github.com/Certora/cvlr-soroban", rev = "f8ffb5c" }
+
+[package.metadata.certora]
+target = "wasm32v1-none"
+```
+
+The branches and their current commits:
+
+| soroban-sdk | branch           | commit    |
+|-------------|------------------|-----------|
+| 22          | `soroban-22.0.8` | `f8ffb5c` |
+| 25          | `soroban-25.1.1` | `e69d7ac` |
+
+Give the commit with `rev`, not the branch with `branch`, so that the build
+gives the same result on every day.
+
+For soroban-sdk 25, use `25.3.2`, not `25.1.1`. With `soroban-sdk = "=25.1.1"`,
+cargo takes `soroban-sdk-macros` 25.3.1, and the build fails with
+`cannot find IntoValForContractFn in soroban_sdk`.
+
+## Known limits
+
+The prover release in the image is from before some host functions of the
+Soroban environment: the muxed address functions
+(`get_address_from_muxed_address`, `get_id_from_muxed_address` and others),
+the checked u256 and i256 arithmetic, the BLS12-381, BN254, Poseidon and
+ML-DSA crypto, the TTL v2 extensions and the sparse map functions. A contract
+that calls one of them gets a failed rule with the message
+`Wasm function not exported: <module>/<function>`, and not a wrong result.
+`MuxedAddress::address()` and `MuxedAddress::id()` call two of them, but only
+on a muxed address that came in as a muxed address; a `MuxedAddress` made from
+an `Address` does not.
+
+The prover has the fix in review, and it comes with the next prover release.
+Then build the image with that release, see the next section.
 
 ## Build a different prover version
 
