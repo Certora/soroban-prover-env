@@ -12,7 +12,6 @@ RUN printf '%s\n' 'experimental-features = nix-command flakes' 'sandbox = false'
 WORKDIR /src
 COPY flake.nix flake.lock ./
 COPY scripts ./scripts
-COPY patches ./patches
 RUN nix build --out-link /opt/nix .#default \
  && nix build --out-link /cvlr-soroban .#cvlr-soroban \
  && mkdir -p /opt/certora/vendor \
@@ -25,8 +24,9 @@ RUN mkdir -p /closure/nix/store /closure/opt \
 
 ENV CERTORA=/opt/certora/installed \
     CERTORA_PROVER_SRC=/opt/certora/CertoraProver
-# The branch, tag or commit of the prover. Empty means the default branch.
-ARG PROVER_REF=
+# The branch, tag or commit of the prover. The default is a release tag, so
+# that two builds of the image give the same prover.
+ARG PROVER_REF=8.22.0
 RUN PATH=/opt/nix/bin:$PATH certora-setup $PROVER_REF
 
 # Stage 2: the tools, the built prover, the prover test contracts, the example
@@ -49,9 +49,11 @@ COPY --from=builder /opt/certora/vendor /opt/certora/vendor
 # container runs with --user and that user has no home folder.
 # CERTORAKEY is not a Certora key. The prover cannot send a job to the Certora
 # cloud.
-# Without SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2, soroban-sdk 28
-# stops the build, because it expects stellar-cli to run the build.
+# soroban-sdk expects stellar-cli to run the build, and stops the build without
+# these variables. soroban-sdk 30 checks STELLAR_CLI_VERSION against its own
+# major version; soroban-sdk 28 and 29 check the other variable.
 ENV CERTORAKEY=local-only-not-a-certora-key \
+    STELLAR_CLI_VERSION=30.0.0 \
     SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 \
     CERTORA=/opt/certora/installed \
     CERTORA_PROVER_SRC=/opt/certora/CertoraProver \

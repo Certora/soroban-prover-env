@@ -3,8 +3,7 @@
 use cvlr::{cvlr_assert, cvlr_assume, cvlr_satisfy};
 use cvlr_soroban::nondet_address;
 use cvlr_soroban_derive::rule;
-use soroban_sdk::{Env, MuxedAddress};
-use stellar_tokens::fungible::FungibleToken;
+use soroban_sdk::Env;
 
 use crate::Token;
 
@@ -17,7 +16,7 @@ pub fn transfer_can_finish(e: Env, amount: i128) {
     let to = nondet_address();
     cvlr_assume!(from != to && amount > 0);
 
-    Token::transfer(&e, from, MuxedAddress::from(to), amount);
+    Token::transfer(&e, from, to, amount);
 
     cvlr_satisfy!(true);
 }
@@ -32,7 +31,7 @@ pub fn transfer_moves_amount(e: Env, amount: i128) {
     let from_before = Token::balance(&e, from.clone());
     let to_before = Token::balance(&e, to.clone());
 
-    Token::transfer(&e, from.clone(), MuxedAddress::from(to.clone()), amount);
+    Token::transfer(&e, from.clone(), to.clone(), amount);
 
     cvlr_assert!(Token::balance(&e, from) == from_before - amount);
     cvlr_assert!(Token::balance(&e, to) == to_before + amount);
@@ -47,7 +46,7 @@ pub fn transfer_keeps_balance(e: Env, amount: i128) {
     cvlr_assume!(from != to && amount > 0);
     let from_before = Token::balance(&e, from.clone());
 
-    Token::transfer(&e, from.clone(), MuxedAddress::from(to), amount);
+    Token::transfer(&e, from.clone(), to, amount);
 
     cvlr_assert!(Token::balance(&e, from) == from_before);
 }
