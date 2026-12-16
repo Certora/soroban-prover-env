@@ -10,10 +10,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-utils.url = "github:numtide/flake-utils";
-    # cvlr-soroban, the library for the rules. The flake applies
-    # patches/cvlr-soroban-sdk-28.patch to it.
+    # cvlr-soroban 0.5.0, the library for the rules. Its main branch is on
+    # soroban-sdk 30.
     cvlr-soroban = {
-      url = "github:Certora/cvlr-soroban/f0d411853f71d7049d8a758a97f5872572db17f4";
+      url = "github:Certora/cvlr-soroban/e9b0abca04b56515ac84b18bddf963d96d5e338b";
       flake = false;
     };
   };
@@ -129,13 +129,8 @@
           text = builtins.readFile ./scripts/certora-smoke.sh;
         };
 
-        # cvlr-soroban with patches/cvlr-soroban-sdk-28.patch. The patch
-        # changes the soroban-sdk version to 28.0.0.
-        cvlrSoroban = pkgs.applyPatches {
-          name = "cvlr-soroban";
-          src = cvlr-soroban;
-          patches = [ ./patches/cvlr-soroban-sdk-28.patch ];
-        };
+        # cvlr-soroban as it is. The contracts use it as a path dependency.
+        cvlrSoroban = cvlr-soroban.outPath;
 
         # Every tool of the environment.
         tools =
@@ -190,15 +185,17 @@
             export PATH="$CERTORA:$PATH"
             # The prover source that certora-setup clones.
             export CERTORA_PROVER_SRC="$root/CertoraProver"
-            # A link to the patched cvlr-soroban. The contracts use it as a path
-            # dependency.
+            # A link to cvlr-soroban. The contracts use it as a path dependency.
             mkdir -p "$root/vendor"
             ln -sfn ${cvlrSoroban} "$root/vendor/cvlr-soroban"
             unset root
             # Not a Certora key. The prover cannot send a job to the Certora cloud.
             export CERTORAKEY=local-only-not-a-certora-key
-            # Without this variable, soroban-sdk 28 stops the build, because it
-            # expects stellar-cli to run the build.
+            # soroban-sdk expects stellar-cli to run the build, and stops the
+            # build without these variables. soroban-sdk 30 checks
+            # STELLAR_CLI_VERSION against its own major version; soroban-sdk 28
+            # and 29 check the other variable.
+            export STELLAR_CLI_VERSION=30.0.0
             export SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1
           '';
         };

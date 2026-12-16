@@ -53,16 +53,15 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" soroban-prover certor
 
 The prover writes the results to `emv-*/Reports/Results.txt`.
 
-## Contracts with soroban-sdk 28
+## Contracts with soroban-sdk 30
 
-The example in `examples/stellar-token` is a token from OpenZeppelin
-`stellar-tokens` 0.8.0 with soroban-sdk 28.0.0, and three rules. Use it as a
-template for your contracts.
+The example in `examples/stellar-token` is a small token with soroban-sdk
+30.0.0 and three rules. Use it as a template for your contracts.
 
-A contract with soroban-sdk 28 needs these settings:
+A contract with soroban-sdk 30 needs these settings:
 
-1. In `Cargo.toml`, set the build target. soroban-sdk 28 does not build for the
-   default target.
+1. In `Cargo.toml`, set the build target. soroban-sdk 28 and later do not
+   build for the default target.
 
    ```toml
    [package.metadata.certora]
@@ -70,9 +69,16 @@ A contract with soroban-sdk 28 needs these settings:
    ```
 
 2. Use the `cvlr-soroban` in `vendor/cvlr-soroban`, as the example does. The
-   Nix shell makes this link. It points to `cvlr-soroban` with
-   `patches/cvlr-soroban-sdk-28.patch`, which changes soroban-sdk to 28.0.0.
-   In the Docker image, it is in `/opt/certora/vendor/cvlr-soroban`.
+   Nix shell makes this link. It points to
+   [cvlr-soroban](https://github.com/Certora/cvlr-soroban) 0.5.0, which is on
+   soroban-sdk 30. In the Docker image, it is in
+   `/opt/certora/vendor/cvlr-soroban`. You can also take it from GitHub:
+
+   ```toml
+   cvlr-soroban = { git = "https://github.com/Certora/cvlr-soroban", rev = "e9b0abca04b56515ac84b18bddf963d96d5e338b" }
+   cvlr-soroban-derive = { git = "https://github.com/Certora/cvlr-soroban", rev = "e9b0abca04b56515ac84b18bddf963d96d5e338b" }
+   ```
+
 3. In the `.conf` file, set `"optimistic_loop": true` and `"loop_iter": "9"`
    or more. Soroban makes a name such as a storage key with a loop of up to 9
    steps. With a lower value, the prover removes all paths through storage, and
@@ -82,12 +88,23 @@ Add a rule that ends with `cvlr_satisfy!(true)`, as `transfer_can_finish` in
 the example does. If that rule fails, no path reaches the end of the contract
 function, and the results of the other rules are not correct.
 
+soroban-sdk expects `stellar contract build` to run the build and stops a plain
+cargo build otherwise. The environment sets `STELLAR_CLI_VERSION=30.0.0` so
+that the build goes through. For a contract with soroban-sdk 31 or later, set
+`STELLAR_CLI_VERSION` to that major version, and use a `cvlr-soroban` on that
+soroban-sdk.
+
+Contracts with soroban-sdk 22 or 25 need the `cvlr-soroban` of the branch
+`soroban-22.0.8` or `soroban-25.1.1` instead of the one in `vendor`.
+
 ## Build a different prover version
 
 Give a branch, tag or commit:
 
 - Nix shell: `certora-setup <git-ref>`
 - Docker: `docker build --build-arg PROVER_REF=<git-ref> -t soroban-prover .`
+
+The Docker image builds the prover release `8.22.0` by default.
 
 ## Limits
 

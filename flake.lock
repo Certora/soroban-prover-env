@@ -3,17 +3,17 @@
     "cvlr-soroban": {
       "flake": false,
       "locked": {
-        "lastModified": 1793932649,
-        "narHash": "sha256-IN3slodKA29WQLf6MvVwODkoh2XA4TJRlOxkYtzon8Q=",
+        "lastModified": 1797381822,
+        "narHash": "sha256-SOdoye9u6HQYv/3D08CFf02ba6YUoHto0auWSLJwPIs=",
         "owner": "Certora",
         "repo": "cvlr-soroban",
-        "rev": "f0d411853f71d7049d8a758a97f5872572db17f4",
+        "rev": "e9b0abca04b56515ac84b18bddf963d96d5e338b",
         "type": "github"
       },
       "original": {
         "owner": "Certora",
         "repo": "cvlr-soroban",
-        "rev": "f0d411853f71d7049d8a758a97f5872572db17f4",
+        "rev": "e9b0abca04b56515ac84b18bddf963d96d5e338b",
         "type": "github"
       }
     },

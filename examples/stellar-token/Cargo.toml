@@ -9,18 +9,17 @@ crate-type = ["cdylib"]
 doctest = false
 
 [dependencies]
-soroban-sdk = "=28.0.0"
-stellar-tokens = "=0.8.0"
-cvlr = { git = "https://github.com/Certora/cvlr", branch = "0.6.1-soroban-changes", default-features = false }
-# cvlr-soroban (commit f0d4118) with patches/cvlr-soroban-sdk-28.patch. The Nix
-# shell links it to vendor/cvlr-soroban.
+soroban-sdk = "=30.0.0"
+cvlr = { version = "0.6.6", default-features = false }
+# cvlr-soroban 0.5.0 (commit e9b0abc). The Nix shell links it to
+# vendor/cvlr-soroban.
 cvlr-soroban = { path = "../../vendor/cvlr-soroban/cvlr-soroban" }
 cvlr-soroban-derive = { path = "../../vendor/cvlr-soroban/cvlr-soroban-derive" }
 
 [features]
 certora = []
 
-# soroban-sdk 28 needs the wasm32v1-none target.
+# soroban-sdk 28 and later need the wasm32v1-none target.
 [package.metadata.certora]
 target = "wasm32v1-none"
 
