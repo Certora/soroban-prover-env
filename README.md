@@ -157,6 +157,4 @@ The contracts build with the Rust version in `flake.lock`. A
 `rust-toolchain.toml` file in a contract has no effect.
 
 ## License
-
-This repo is confidential. You must not publish it or share it. See
-[LICENSE](LICENSE).
+See [LICENSE](LICENSE).
